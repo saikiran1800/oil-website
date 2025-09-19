@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic Stores - Premium Quality Natural Oils</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+    
+    <!-- Firebase Configuration -->
+    <script src="firebase-config.js"></script>
+    <style>
+        /* Custom CSS for animations and effects */
+        .hero-image {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1601180964854-4159eae306bb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item-enter {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        
+        .cart-item-enter-active {
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 300ms ease-in;
+        }
+        
+        .cart-item-exit {
+            opacity: 1;
+        }
+        
+        .cart-item-exit-active {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 300ms ease-in;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <i class="fas fa-seedling text-green-600 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-green-700"> AbhinandanA <i>(Organic Stores)</i></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="#products" class="text-gray-700 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Products</a>
+                    <a href="#about" class="text-gray-700 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">About</a>
+                    <a href="#cart" class="text-gray-700 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium relative">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-green-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </a>
+
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-green-600 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="text-gray-700 hover:text-green-600 block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a href="#products" class="text-gray-700 hover:text-green-600 block px-3 py-2 rounded-md text-base font-medium">Products</a>
+                <a href="#about" class="text-gray-700 hover:text-green-600 block px-3 py-2 rounded-md text-base font-medium">About</a>
+                <a href="#cart" class="text-gray-700 hover:text-green-600 block px-3 py-2 rounded-md text-base font-medium flex items-center">
+                    <i class="fas fa-shopping-cart mr-2"></i> Cart
+                    <span id="mobile-cart-count" class="ml-2 bg-green-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-image">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">Premium Organic Oils</h1>
+            <p class="text-xl md:text-2xl mb-8">Cold-pressed, unrefined, and 100% natural for your health and wellness</p>
+            <a href="#products" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-full transition duration-300 inline-block">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-4">
+                        <i class="fas fa-leaf text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">100% Organic</h3>
+                    <p class="text-gray-600">Certified organic oils with no additives or preservatives</p>
+                </div>
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-4">
+                        <i class="fas fa-hand-holding-heart text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Cold Pressed</h3>
+                    <p class="text-gray-600">Extracted without heat to preserve nutrients and flavor</p>
+                </div>
+                                 <div class="text-center">
+                     <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-4">
+                         <i class="fas fa-truck text-xl"></i>
+                     </div>
+                     <h3 class="text-lg font-medium text-gray-900 mb-2">Shipping</h3>
+                     <p class="text-gray-600">Depends on order</p>
+                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Our Premium Oils</h2>
+            
+            <!-- Loading State -->
+            <div id="products-loading" class="text-center py-8">
+                <div class="inline-flex items-center px-4 py-2 font-semibold leading-6 text-green-600">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Loading products...
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 hidden">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+            
+            <!-- No Products State -->
+            <div id="no-products" class="text-center py-8 hidden">
+                <div class="text-gray-500">
+                    <i class="fas fa-box-open text-6xl mb-4"></i>
+                    <h3 class="text-xl font-medium text-gray-900 mb-2">No Products Available</h3>
+                    <p class="text-gray-600">Products will be added soon. Please check back later.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
+                <div class="mb-8 lg:mb-0">
+                    <img src="https://media.istockphoto.com/id/636223200/photo/bottles-with-different-kinds-of-vegetable-oil.jpg?s=612x612&w=0&k=20&c=gVsnwbHut30i4la7E5CbHjWqWQthHF1V1nQoZGfMzgU="alt="About Us" class="rounded-lg shadow-xl w-full h-auto">
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Story</h2>
+                    <p class="text-gray-600 mb-4">
+                        Founded by <i>Boga DhanaLaxmi</i> in 2019, Organic Oils began with a simple mission: to provide the highest quality, purest organic oils to health-conscious consumers. 
+                        What started as a small family farm has grown into a trusted brand known for its commitment to quality and sustainability.
+                    </p>
+                    <p class="text-gray-600 mb-4">
+                        We work directly with organic farmers who share our values of environmental stewardship and ethical business practices. 
+                        Our oils are cold-pressed to preserve their natural nutrients and flavors, never refined or chemically processed.
+                    </p>
+                    <p class="text-gray-600 mb-6">
+                        Every bottle of Organic Oils represents our dedication to your health and the health of our planet. 
+                        We're proud to offer products you can feel good about using in your kitchen and on your body.
+                    </p>
+                    <div class="flex space-x-4">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600">5+</div>
+                            <div class="text-gray-600">Years in Business</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600">100%</div>
+                            <div class="text-gray-600">Organic Certified</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600">800+</div>
+                            <div class="text-gray-600">Happy Customers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">What Our Customers Say</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Sarith Bomma</h4>
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">
+                        "The sesame oil has transformed my cooking! The flavor is so rich and authentic. I'll never buy supermarket oils again."
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">kiran pishka</h4>
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">
+                        "I've been using the almond oil for both cooking and skincare,quality is good and the customer service is outstanding, good for hair"
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Priya kondairika</h4>
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">
+                        "The mustard oil reminds me of what my grandmother used, Authentic flavor and aroma will definitely reorder"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-12 bg-green-700 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">Join Our Community</h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">Subscribe to our newsletter for exclusive offers, recipes, and wellness tips.</p>
+            <div class="max-w-md mx-auto flex">
+                <input type="email" placeholder="Your email address" class="flex-grow px-4 py-3 rounded-l-lg focus:outline-none text-gray-900">
+                <button class="bg-green-900 hover:bg-green-800 px-6 py-3 rounded-r-lg font-medium transition duration-300">Subscribe</button>
+            </div>
+        </div>
+    </section>
+<!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+            
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Your Shopping Cart</h3>
+                        <button onclick="closeCart()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="cart-items" class="max-h-96 overflow-y-auto mb-4 border-b pb-4">
+                        <!-- Cart items will be inserted here -->
+                        <p class="text-gray-500 text-center py-4">Your cart is empty</p>
+                    </div>
+                    
+                                         <div class="flex justify-between items-center mb-2">
+                         <span class="font-medium">Subtotal:</span>
+                         <span id="cart-subtotal" class="font-bold">₹0.00</span>
+                     </div>
+                     <div class="flex justify-between items-center mb-4">
+                         <span class="font-medium">Shipping:</span>
+                         <span id="cart-shipping" class="font-bold">₹0.00</span>
+                     </div>
+                     <div class="flex justify-between items-center border-t pt-4">
+                         <span class="font-bold text-lg">Total:</span>
+                         <span id="cart-total" class="font-bold text-lg">₹0.00</span>
+                     </div>
+                </div>
+                
+                <div class="bg-gray-50 px-4 py-3 sm:px-6">
+                    <!-- Checkout Form -->
+                    <div id="checkout-form" class="mb-4 p-4 bg-white rounded-lg border">
+                        <h4 class="font-medium text-gray-900 mb-3">Customer Information</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                                <input type="text" id="customer-name" placeholder="Enter your full name" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-green-500 focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number *</label>
+                                <input type="tel" id="customer-mobile" placeholder="Enter mobile number" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-green-500 focus:border-green-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row-reverse gap-3">
+                        <button onclick="checkout()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:w-auto sm:text-sm">
+                            <i class="fab fa-whatsapp mr-2"></i> Checkout via WhatsApp
+                        </button>
+                        <button onclick="closeCart()" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:w-auto sm:text-sm">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button onclick="openWhatsAppChat()" class="bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-lg transition-all duration-300 transform hover:scale-110">
+            <i class="fab fa-whatsapp text-2xl"></i>
+        </button>
+    </div>
+
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4"> AbhinandanA <i>(Organic Stores)</i></h3>
+                    <p class="text-gray-400">
+                        Providing premium quality organic oils<em> since 2019</em>. Our commitment to purity and sustainability is unmatched. 
+                        We are expanding our reach to <em>Hyderabad.</em> Our mission remains the same: to provide the finest organic oil.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white">Home</a></li>
+                        <li><a href="#products" class="text-gray-400 hover:text-white">Products</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white">About Us</a></li>
+                        <li><a href="#cart" class="text-gray-400 hover:text-white">Cart</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400"><i class="fas fa-map-marker-alt mr-2"></i>6-204/1, Under bridge, Near Ushodaya Hospital, MDO Office lane, Bibinagar,YadadriBhongir Dist-508126</li>
+                        <li class="flex items-center text-gray-400"><i class="fas fa-phone mr-2"></i> +9182411398</li>
+                        <li class="flex items-center text-gray-400"><i class="fas fa-envelope mr-2"></i> rajeshwarboga24@gmail.com</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-pinterest text-xl"></i></a>
+                    </div>
+                    <div class="mt-4">
+                        <h4 class="font-medium mb-2">Payment Methods</h4>
+                        <div class="flex space-x-2">
+                            <i class="fab fa-cc-visa text-2xl text-gray-400"></i>
+                            <i class="fab fa-cc-mastercard text-2xl text-gray-400"></i>
+                            <i class="fab fa-cc-amex text-2xl text-gray-400"></i>
+                            <i class="fab fa-cc-paypal text-2xl text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Hidden admin access for direct URL access -->
+                    <div class="mt-4 text-center">
+                        <a href="admin.html" class="text-xs text-gray-500 hover:text-gray-400">
+                            Admin Access
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 AbhinandanA Organic Stores. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Cart functionality with Firebase integration
+        let cart = [];
+        
+        // Initialize Firebase when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if Firebase is available
+            if (typeof firebase !== 'undefined' && window.firebaseApp) {
+                console.log('Firebase initialized successfully');
+                // Load products from Firebase
+                loadProductsFromFirebase();
+            } else {
+                console.log('Firebase not available');
+                // Show fallback products or error message
+                showNoProductsMessage();
+            }
+        });
+        
+        // Load products from Firebase
+        async function loadProductsFromFirebase() {
+            try {
+                const snapshot = await window.firebaseApp.db.collection('products').orderBy('name').get();
+                
+                if (snapshot.empty) {
+                    showNoProductsMessage();
+                    return;
+                }
+                
+                const products = [];
+                snapshot.forEach(doc => {
+                    products.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                displayProductsFromFirebase(products);
+                
+            } catch (error) {
+                console.error('Error loading products from Firebase:', error);
+                showNoProductsMessage();
+            }
+        }
+        
+        // Display products from Firebase
+        function displayProductsFromFirebase(products) {
+            const loadingElement = document.getElementById('products-loading');
+            const gridElement = document.getElementById('products-grid');
+            const noProductsElement = document.getElementById('no-products');
+            
+            // Hide loading
+            loadingElement.classList.add('hidden');
+            
+            if (products.length === 0) {
+                noProductsElement.classList.remove('hidden');
+                return;
+            }
+            
+            // Show grid and populate products
+            gridElement.classList.remove('hidden');
+            gridElement.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card bg-white rounded-lg shadow-md overflow-hidden';
+                productCard.innerHTML = `
+                    <div class="h-48 bg-gray-200 flex items-center justify-center">
+                        <img src="${product.image}" alt="${product.name}" class="h-full w-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">${product.name}</h3>
+                        <p class="text-gray-600 mb-4">${product.description}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-green-700">₹${product.price.toFixed(2)}/1 lit</span>
+                            <button onclick="addToCart('${product.name}', ${product.price}, '${product.image}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full transition duration-300">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `;
+                gridElement.appendChild(productCard);
+            });
+        }
+        
+        // Show no products message
+        function showNoProductsMessage() {
+            const loadingElement = document.getElementById('products-loading');
+            const noProductsElement = document.getElementById('no-products');
+            
+            loadingElement.classList.add('hidden');
+            noProductsElement.classList.remove('hidden');
+        }
+        
+        function addToCart(name, price, image) {
+            // Check if item already exists in cart
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    name: name,
+                    price: price,
+                    image: image,
+                    quantity: 1
+                });
+            }
+            
+            updateCartCount();
+            showAddedToCartNotification(name);
+        }
+        
+
+        
+        function sendCartToWhatsApp(customerName, customerMobile) {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            // WhatsApp number - replace with your actual number
+            const whatsappNumber = "9182411398"; // Using the number from your footer
+            
+            // Create detailed cart message with customer information
+            let message = `Hi! I would like to place an order for the following items:\n\n`;
+            message += `Customer Name: ${customerName}\n`;
+            message += `Mobile Number: ${customerMobile}\n\n`;
+            
+            let total = 0;
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                message += `${index + 1}. ${item.name} - Rs.${item.price.toFixed(2)}/1 lit x ${item.quantity} = Rs.${itemTotal.toFixed(2)}\n`;
+            });
+            
+            message += `\nTotal: Rs.${total.toFixed(2)}`;
+            message += `\n\nPlease confirm availability and provide delivery details. Thank you!`;
+            
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create WhatsApp URL
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in new tab
+            window.open(whatsappURL, '_blank');
+        }
+        
+        function openWhatsAppChat() {
+            // WhatsApp number - replace with your actual number
+            const whatsappNumber = "9182411398"; // Using the number from your footer
+            
+            // Create general inquiry message
+            const message = `Hi! I'm interested in your organic oils. Can you please provide more information about your products and pricing?`;
+            
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create WhatsApp URL
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in new tab
+            window.open(whatsappURL, '_blank');
+        }
+        
+        function updateCartCount() {
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+            document.getElementById('mobile-cart-count').textContent = totalItems;
+        }
+        
+        function showCart() {
+            const cartModal = document.getElementById('cart-modal');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartSubtotal = document.getElementById('cart-subtotal');
+            const cartShipping = document.getElementById('cart-shipping');
+            const cartTotal = document.getElementById('cart-total');
+            
+            // Clear previous items
+            cartItemsContainer.innerHTML = '';
+            
+            // Clear checkout form
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-mobile').value = '';
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">Your cart is empty</p>';
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = (item.price * item.quantity).toFixed(2);
+                    
+                                         const itemElement = document.createElement('div');
+                     itemElement.className = 'flex items-center py-4 border-b';
+                     itemElement.innerHTML = `
+                         <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded mr-4">
+                         <div class="flex-grow">
+                             <h4 class="font-medium">${item.name}</h4>
+                             <div class="flex justify-between items-center mt-1">
+                                 <span class="text-gray-600">₹${item.price.toFixed(2)}</span>
+                                 <div class="flex items-center">
+                                     <button onclick="updateQuantity('${item.name}', -1)" class="text-gray-500 hover:text-green-600 px-2">
+                                         <i class="fas fa-minus"></i>
+                                     </button>
+                                     <span class="mx-2">${item.quantity}</span>
+                                     <button onclick="updateQuantity('${item.name}', 1)" class="text-gray-500 hover:text-green-600 px-2">
+                                         <i class="fas fa-plus"></i>
+                                     </button>
+                                 </div>
+                                 <span class="font-medium">₹${itemTotal}</span>
+                             </div>
+                         </div>
+                     `;
+                    
+                    cartItemsContainer.appendChild(itemElement);
+                });
+            }
+            
+                         // Calculate totals
+             const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+             // Shipping depends on order - no charges calculated
+             const total = subtotal; // No shipping added to total
+             
+             cartSubtotal.textContent = `₹${subtotal.toFixed(2)}`;
+             cartShipping.textContent = 'Depends on order';
+             cartTotal.textContent = `₹${total.toFixed(2)}`;
+            
+            // Show modal
+            cartModal.classList.remove('hidden');
+        }
+        
+        function closeCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+            // Clear checkout form
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-mobile').value = '';
+        }
+        
+        function updateQuantity(name, change) {
+            const itemIndex = cart.findIndex(item => item.name === name);
+            
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += change;
+                
+                // Remove item if quantity reaches 0
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                
+                updateCartCount();
+                showCart(); // Refresh cart display
+            }
+        }
+        
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            // Get customer information
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerMobile = document.getElementById('customer-mobile').value.trim();
+            
+            // Validate form
+            if (!customerName || !customerMobile) {
+                alert('Please fill in both name and mobile number!');
+                return;
+            }
+            
+            if (customerMobile.length < 10) {
+                alert('Please enter a valid mobile number!');
+                return;
+            }
+            
+            // Check if user is on mobile device
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                // Send to WhatsApp for mobile users
+                sendCartToWhatsApp(customerName, customerMobile);
+            } else {
+                // Show success alert for web users
+                alert('Your enquiry is placed successfully! We will contact you soon.');
+            }
+            
+            // Save order to Firebase if available
+            if (typeof firebase !== 'undefined' && window.firebaseApp) {
+                saveOrderToFirebase(customerName, customerMobile);
+            }
+            
+            // Clear cart after processing
+            cart = [];
+            updateCartCount();
+            closeCart();
+        }
+        
+        // Function to save order to Firebase Firestore
+        async function saveOrderToFirebase(customerName, customerMobile) {
+            try {
+                const orderData = {
+                    items: cart,
+                    total: cart.reduce((total, item) => total + (item.price * item.quantity), 0),
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'pending',
+                    customerInfo: {
+                        name: customerName,
+                        mobile: customerMobile,
+                        contact: 'WhatsApp Order'
+                    }
+                };
+                
+                // Save to Firestore
+                await window.firebaseApp.db.collection('orders').add(orderData);
+                console.log('Order saved to Firebase successfully');
+                
+                // Show success message
+                showNotification('Order saved successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error saving order to Firebase:', error);
+                showNotification('Error saving order. Please try again.', 'error');
+            }
+        }
+        
+        // Function to show notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-600' : 'bg-blue-600';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-all duration-300 z-50`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after delay
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        function showAddedToCartNotification(productName) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg flex items-center transform translate-y-2 opacity-0 transition-all duration-300';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle mr-2"></i>
+                <span>${productName} added to cart</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => {
+                notification.classList.remove('translate-y-2', 'opacity-0');
+                notification.classList.add('translate-y-0', 'opacity-100');
+            }, 10);
+            
+            // Remove after delay
+            setTimeout(() => {
+                notification.classList.remove('translate-y-0', 'opacity-100');
+                notification.classList.add('translate-y-2', 'opacity-0');
+                
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Initialize cart count
+        updateCartCount();
+        
+        // Handle cart link clicks
+        document.querySelectorAll('a[href="#cart"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showCart();
+            });
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                if (this.getAttribute('href') === '#cart') return;
+                
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

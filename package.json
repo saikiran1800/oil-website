@@ -1,0 +1,18 @@
+{
+  "name": "oil-website",
+  "version": "1.0.0",
+  "description": "Organic Oils Website with Firebase Integration",
+  "main": "oil_website.html",
+  "scripts": {
+    "start": "firebase serve",
+    "build": "firebase build",
+    "deploy": "firebase deploy",
+    "install-firebase": "npm install -g firebase-tools"
+  },
+  "keywords": ["organic", "oils", "firebase", "website"],
+  "author": "AbhinandanA Organic Stores",
+  "license": "MIT",
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  }
+}
